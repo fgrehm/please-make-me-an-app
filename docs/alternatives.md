@@ -106,6 +106,16 @@ Built-in web-app flow shipped with Omarchy (a Hyprland-based Arch Linux setup).
 - **How it works:** `omarchy-webapp-install <name> <url> <icon>` creates a `.desktop` entry whose `Exec=` runs `omarchy-launch-webapp <url>`, which resolves the default browser via `xdg-settings` and launches it with `--app=<url>` (via `uwsm-app`). Icons are fetched from Google's favicon service. Optional scheme handlers (mailto, zoommtg) and custom exec. Integrated into the Omarchy app menu (Install/Remove > Web App) and ships a preinstalled set (WhatsApp, ChatGPT, YouTube, GitHub, Discord, Zoom, and more).
 - **Differences from us:** Browser `--app` mode only, no system webview. No profile isolation (apps share the browser's default session), no CSS/JS injection, no ad blocking, no system tray, no notification forwarding, no single-instance enforcement, no window size/title config. please-make-me-an-app's browser backend overlaps with it (both Chromium `--app`, pmma adding `--user-data-dir` isolation); the webview backend is something Omarchy has no equivalent of. pmma apps do show up in Omarchy's app launcher (valid `.desktop` entries) but not in Omarchy's "Remove > Web App" flow, which greps `Exec=` for `omarchy-launch-webapp`.
 
+### app-anything
+
+Packages the whole web app — including its backend — not just a URL.
+
+- **Status:** New project, v0.1.0 (Dec 2026)
+- **Engine:** Desktop builds via Tauri/wry; the packaged backend is supervised by a small Rust runner (loopback port, health checks, clean process-tree shutdown)
+- **License:** Apache-2.0
+- **How it works:** CLI porting kit (`init` / `check` / `pack` / `create`) around a versioned manifest format. Packs the built frontend plus the backend as source with a lockfile into a `.aapkg`, then creator plugins build desktop (Tauri), web, or mobile (Capacitor) apps from the same package. A 27-rule conformance suite checks the project before any build work happens.
+- **Differences from us:** Wraps the app itself rather than a hosted URL — apps run fully offline with their own bundled backend. Requires a build step (like Pake, unlike pmma's runtime approach). Early stage: desktop demos verified on macOS, conformance suite runs on macOS/Windows/Linux in CI.
+
 ### Browser-native approaches
 
 #### Chrome/Edge PWA (`--app=URL`)
